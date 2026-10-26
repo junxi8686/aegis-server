@@ -1,0 +1,13 @@
+{
+  "name": "Aegis Official",
+  "host": "127.0.0.1",
+  "port": 8080,
+  "httpsPort": 8443,
+  "tlsCert": "",
+  "tlsKey": "",
+  "retentionDays": 30,
+  "registration": "open",
+  "memberCap": 0,
+  "inviteCode": "",
+  "avatarId": null
+}
