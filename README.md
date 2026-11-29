@@ -5,12 +5,6 @@
 
 作者：**Vxcore** ｜ QQ **490711920** ｜ © 2026 Vxcore · 版权所有 ｜ 以 AGPL-3.0 授权
 
-## 许可证
-
-本项目以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，完整文本见 [LICENSE](LICENSE)。
-
-要点：可以自由使用、修改、自建与分发；**但如果修改后对外提供服务（SaaS / 给别人用的服务器），必须公开修改后的完整源码**；不允许做成闭源商业服务。
-
 ## 一分钟了解
 
 - **零依赖**：只用 Node 内置模块，`node src/server.mjs` 就能跑，内存占用 < 200MB
