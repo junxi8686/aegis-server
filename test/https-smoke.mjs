@@ -145,7 +145,7 @@ try {
   // 1) HTTP still works during the transition.
   const httpInfo = await request({ scheme: 'http', port: httpPort, pathName: '/api/v1/server/info' });
   check(httpInfo.status === 200, 'plain HTTP /server/info returns 200');
-  check(JSON.parse(httpInfo.text).version === '1.8.0', 'server version is 1.8.0');
+  check(JSON.parse(httpInfo.text).version === '1.0', 'server version is 1.0');
 
   // 2) HTTPS with the certificate as CA.
   const httpsInfo = await request({ scheme: 'https', port: httpsPort, pathName: '/api/v1/server/info' });

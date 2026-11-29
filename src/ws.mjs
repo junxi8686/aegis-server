@@ -27,13 +27,19 @@ const OPCODE_PING = 0x9;
 const OPCODE_PONG = 0xa;
 
 export class WebSocketConnection extends EventEmitter {
-  constructor(socket) {
+  /**
+   * @param {import('node:net').Socket} socket
+   * @param {{onFrame?: (bytes: number, opcode: number) => void, onBytesIn?: (bytes: number) => void}} [metrics]
+   */
+  constructor(socket, metrics = null) {
     super();
     this.socket = socket;
     this.closed = false;
     this.buffer = Buffer.alloc(0);
     this.fragmentOpcode = null;
     this.fragments = [];
+    // 0.1.9：带宽计数钩子（服务器侧只读累加，不改协议行为）。
+    this.metrics = metrics || null;
 
     socket.setNoDelay(true);
     socket.on('data', (chunk) => this.onData(chunk));
@@ -104,6 +110,13 @@ export class WebSocketConnection extends EventEmitter {
     header[0] = 0x80 | opcode; // FIN + opcode
     try {
       this.socket.write(Buffer.concat([header, payload]));
+      if (this.metrics && typeof this.metrics.onFrame === 'function') {
+        try {
+          this.metrics.onFrame(header.length + payload.length, opcode);
+        } catch {
+          // 计数失败不能影响发送
+        }
+      }
       return true;
     } catch {
       this.finish();
@@ -119,6 +132,13 @@ export class WebSocketConnection extends EventEmitter {
 
   onData(chunk) {
     if (this.closed) return;
+    if (this.metrics && typeof this.metrics.onBytesIn === 'function') {
+      try {
+        this.metrics.onBytesIn(chunk.length);
+      } catch {
+        // 计数失败不能影响收包
+      }
+    }
     this.buffer = this.buffer.length === 0 ? chunk : Buffer.concat([this.buffer, chunk]);
 
     for (;;) {
@@ -314,7 +334,7 @@ export function attachWebSocketServer(server, options = {}) {
 
     if (head && head.length > 0) socket.unshift(head);
 
-    const ws = new WebSocketConnection(socket);
+    const ws = new WebSocketConnection(socket, options.metrics || null);
     ws.context = context;
     ws.request = req;
     ws.url = url;
